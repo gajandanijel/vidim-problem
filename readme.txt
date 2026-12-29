@@ -1,5 +1,5 @@
 === Vidim problem! — mapa problema ===
-Verzija: 1.7.0
+Verzija: 1.8.0
 Zahteva: WordPress 6.0+, PHP 7.4+
 
 Interaktivna mapa gradskih problema u Pančevu. Građani prijavljuju probleme

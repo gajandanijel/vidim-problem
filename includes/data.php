@@ -80,8 +80,11 @@ function mzmp_default_types() {
 	return array(
 		'rupa-na-kolovozu'       => array( 'Rupa na kolovozu', '#d6336c' ),
 		'neobezbedjeno-gradiliste' => array( 'Neobezbeđeno gradilište', '#e8590c' ),
+		'ruinirana-zgrada'       => array( 'Ruinirana zgrada ili opasna fasada', '#800f2f' ),
 		'otvoren-saht'           => array( 'Otvoren ili oštećen šaht', '#c92a2a' ),
 		'ostecen-trotoar'        => array( 'Oštećen trotoar', '#9c36b5' ),
+		'zauzet-prolaz'          => array( 'Zauzet ili zatvoren trotoar ili ulica', '#087f5b' ),
+		'opasna-raskrsnica'      => array( 'Opasna raskrsnica ili pešački prelaz', '#1c9fe0' ),
 		'rasveta'                => array( 'Neispravna javna rasveta', '#f59f00' ),
 		'signalizacija'          => array( 'Oštećena saobraćajna signalizacija', '#1971c2' ),
 		'drvo'                   => array( 'Opasno drvo ili grana', '#2f9e44' ),
@@ -116,30 +119,35 @@ function mzmp_insert_default_types() {
 add_action( 'init', 'mzmp_maybe_upgrade', 20 );
 function mzmp_maybe_upgrade() {
 	$ver = (int) get_option( 'mzmp_db_version', 1 );
-	if ( $ver >= 3 ) {
+	if ( $ver >= 4 ) {
 		return;
 	}
-	mzmp_install_roles();
-	if ( $ver >= 2 ) {
-		update_option( 'mzmp_db_version', 3 );
-		return;
+	if ( $ver < 3 ) {
+		mzmp_install_roles();
 	}
+	if ( $ver < 2 ) {
+		mzmp_add_missing_types( array( 'pristupacnost', 'zelenilo', 'buka', 'parkiranje' ), 100 );
+	}
+	mzmp_add_missing_types( array( 'ruinirana-zgrada', 'zauzet-prolaz', 'opasna-raskrsnica' ), 110 );
+	update_option( 'mzmp_db_version', 4 );
+}
+
+function mzmp_add_missing_types( $slugs, $order ) {
 	$existing = get_terms( array( 'taxonomy' => MZMP_TAX, 'hide_empty' => false, 'fields' => 'ids' ) );
-	if ( ! is_wp_error( $existing ) && ! empty( $existing ) ) {
-		$defaults = mzmp_default_types();
-		$order    = 100;
-		foreach ( array( 'pristupacnost', 'zelenilo', 'buka', 'parkiranje' ) as $slug ) {
-			if ( get_term_by( 'slug', $slug, MZMP_TAX ) ) {
-				continue;
-			}
-			$res = wp_insert_term( $defaults[ $slug ][0], MZMP_TAX, array( 'slug' => $slug ) );
-			if ( ! is_wp_error( $res ) ) {
-				update_term_meta( $res['term_id'], 'mzmp_boja', $defaults[ $slug ][1] );
-				update_term_meta( $res['term_id'], 'mzmp_redosled', $order++ );
-			}
+	if ( is_wp_error( $existing ) || empty( $existing ) ) {
+		return;
+	}
+	$defaults = mzmp_default_types();
+	foreach ( $slugs as $slug ) {
+		if ( get_term_by( 'slug', $slug, MZMP_TAX ) ) {
+			continue;
+		}
+		$res = wp_insert_term( $defaults[ $slug ][0], MZMP_TAX, array( 'slug' => $slug ) );
+		if ( ! is_wp_error( $res ) ) {
+			update_term_meta( $res['term_id'], 'mzmp_boja', $defaults[ $slug ][1] );
+			update_term_meta( $res['term_id'], 'mzmp_redosled', $order++ );
 		}
 	}
-	update_option( 'mzmp_db_version', 3 );
 }
 
 /* -------------------------------------------------------------------------

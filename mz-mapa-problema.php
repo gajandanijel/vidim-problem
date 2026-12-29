@@ -3,7 +3,7 @@
  * Plugin Name:       Vidim problem! — mapa problema
  * Plugin URI:        https://github.com/gajandanijel/vidim-problem
  * Description:       Interaktivna mapa gradskih problema u Pančevu: građani prijavljuju i potvrđuju probleme, administratori proveravaju i objavljuju, a statistika pomaže u izboru tema za javne kampanje.
- * Version:           1.7.0
+ * Version:           1.8.0
  * Author:            Zbor MZ Centar Pančevo
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MZMP_VERSION', '1.7.0' );
+define( 'MZMP_VERSION', '1.8.0' );
 define( 'MZMP_FILE', __FILE__ );
 define( 'MZMP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MZMP_URL', plugin_dir_url( __FILE__ ) );
