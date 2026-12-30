@@ -261,3 +261,22 @@
 
 /* Leaflet 1.9 dodaje zastavicu ispred svog naziva u potpisu mape; link ka Leaflet-u i potpis OpenStreetMap ostaju. */
 .mzmp .leaflet-attribution-flag { display: none !important; }
+
+/* ---------- Fotografije u prijavi: pregled i dodavanje ---------- */
+.mzmp-mapa .mzmp-male { display: flex; gap: 6px; margin: 0 0 .6em; padding: 2px; overflow-x: auto; }
+.mzmp-mapa .mzmp-male button.mzmp-mala {
+	/* Tema sajta stilizuje sva dugmad — ovde sve zadajemo eksplicitno. */
+	-webkit-appearance: none; appearance: none; flex: none; width: 52px; height: 52px; min-width: 0; min-height: 0;
+	margin: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #f1f3f5; box-shadow: none; line-height: 0; cursor: pointer; opacity: .65;
+}
+.mzmp-mapa .mzmp-male button.mzmp-mala[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--mzmp-akcent); }
+.mzmp-mapa .mzmp-male button.mzmp-mala img { width: 52px; height: 52px; margin: 0; border-radius: 0; object-fit: cover; }
+.mzmp-dodaj { margin: 0 0 .75em; }
+.mzmp-dodaj .mzmp-dugme { padding: .5em 1em; font-size: 13px; white-space: normal; }
+.mzmp-dodaj__red { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .75em; }
+.mzmp-dodaj .mzmp-cek { margin: 0 0 .6em; font-size: 13px; }
+.mzmp-dodaj .mzmp-greska { margin: 0 0 .6em; font-size: 13px; }
+.mzmp-dodaj__hvala { font-weight: 600; color: #2b8a3e; }
+/* Dok se fotografija pregleda pred slanje, dugme za potvrdu na telefonu ne zauzima mesto. */
+.mzmp-panel:has(.mzmp-foto-ok) .mzmp-vidim { display: none; }
+.mzmp-panel .mzmp-dodaj { padding-bottom: .4em; }

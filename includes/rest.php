@@ -3,6 +3,7 @@
  * REST API:
  *   GET  /wp-json/mzmp/v1/prijave  – odobrene prijave i tipovi (javno, bez ličnih podataka)
  *   POST /wp-json/mzmp/v1/prijava  – nova prijava građana (ide na proveru)
+ * Dodavanje fotografije na postojeću prijavu je u fotografije.php.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -246,10 +247,98 @@ function mzmp_validate_photo( $file ) {
 }
 
 /**
+ * Briše skrivene podatke iz fotografije (GPS lokacija, model telefona, vreme snimanja).
+ * WordPress ih pri smanjivanju ne briše uvek: sa Imagick bibliotekom ih namerno zadržava.
+ * JPEG se menja bez gubitka kvaliteta — izbacuju se samo delovi fajla sa tim podacima.
+ */
+function mzmp_strip_metadata( $path ) {
+	$info = @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	if ( ! $info ) {
+		return false;
+	}
+	if ( 'image/jpeg' === $info['mime'] ) {
+		$in  = (string) file_get_contents( $path );
+		$out = "\xFF\xD8";
+		$len = strlen( $in );
+		$pos = 2;
+		while ( $pos + 4 <= $len ) {
+			if ( "\xFF" !== $in[ $pos ] ) {
+				return false;
+			}
+			$marker = ord( $in[ $pos + 1 ] );
+			if ( 0xFF === $marker ) { // dopuna između delova
+				$pos++;
+				continue;
+			}
+			if ( 0xDA === $marker ) { // odavde počinje sama slika
+				$slika = substr( $in, $pos );
+				$kraj  = strrpos( $slika, "\xFF\xD9" );
+				$out  .= false === $kraj ? $slika : substr( $slika, 0, $kraj + 2 );
+				return $out === $in || false !== file_put_contents( $path, $out, LOCK_EX );
+			}
+			$size = unpack( 'n', substr( $in, $pos + 2, 2 ) )[1];
+			if ( $size < 2 ) {
+				return false;
+			}
+			// APP1 (EXIF, XMP), APP3–APP13, APP15 i komentari. Ostaju JFIF, profil boja i Adobe oznaka.
+			$skini = 0xE1 === $marker || ( $marker >= 0xE3 && $marker <= 0xED ) || 0xEF === $marker || 0xFE === $marker;
+			if ( ! $skini ) {
+				$out .= substr( $in, $pos, 2 + $size );
+			}
+			$pos += 2 + $size;
+		}
+		return false;
+	}
+	if ( class_exists( 'Imagick' ) ) {
+		try {
+			$im = new Imagick( $path );
+			$im->stripImage();
+			$ok = $im->writeImage( $path );
+			$im->clear();
+			return (bool) $ok;
+		} catch ( Exception $e ) {
+			return false;
+		}
+	}
+	return true; // GD pri čuvanju PNG i WEBP slika odbacuje ove podatke.
+}
+
+/**
+ * Čisti ranije sačuvane fotografije, sa svim njihovim veličinama. Radi u delovima od po 30.
+ * Vraća true kada nema više šta da se očisti.
+ */
+function mzmp_clean_old_photos() {
+	$ids = get_posts(
+		array(
+			'post_type'      => MZMP_CPT,
+			'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'trash' ),
+			'posts_per_page' => 30,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+			'meta_query'     => array(
+				array( 'key' => '_mzmp_foto', 'compare' => 'EXISTS' ),
+				array( 'key' => '_mzmp_foto_cista', 'compare' => 'NOT EXISTS' ),
+			),
+		)
+	);
+	foreach ( $ids as $id ) {
+		$file = get_attached_file( (int) get_post_meta( $id, '_mzmp_foto', true ) );
+		if ( $file && file_exists( $file ) ) {
+			$stem = preg_replace( '/(-scaled)?\.[^.]+$/', '', $file );
+			foreach ( (array) glob( $stem . '*.*' ) as $f ) {
+				mzmp_strip_metadata( $f );
+			}
+		}
+		add_post_meta( $id, '_mzmp_foto_cista', 1, true );
+	}
+	return count( $ids ) < 30;
+}
+
+/**
  * Smanjuje fotografiju (najviše 1600 px) — usput se uklanjaju EXIF podaci o telefonu —
  * i dodaje je u medijateku, vezanu za prijavu.
  */
-function mzmp_store_photo( $file, $post_id ) {
+function mzmp_store_photo( $file, $post_id, $post_data = array() ) {
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -273,7 +362,12 @@ function mzmp_store_photo( $file, $post_id ) {
 			return 0;
 		}
 		$tmp = $saved['path'];
-	} elseif ( ! copy( $file['tmp_name'], $tmp ) ) {
+		if ( ! mzmp_strip_metadata( $tmp ) ) {
+			wp_delete_file( $tmp );
+			return 0;
+		}
+	} else {
+		// Bez obrade ne bismo mogli da uklonimo lokaciju i podatke o telefonu.
 		return 0;
 	}
 
@@ -284,7 +378,8 @@ function mzmp_store_photo( $file, $post_id ) {
 			'tmp_name' => $tmp,
 		),
 		$post_id,
-		sprintf( 'Prijava #%d', $post_id )
+		sprintf( 'Prijava #%d', $post_id ),
+		$post_data
 	);
 	if ( is_wp_error( $att ) ) {
 		if ( file_exists( $tmp ) ) {

@@ -1,5 +1,5 @@
 === Vidim problem! — mapa problema ===
-Verzija: 1.8.0
+Verzija: 1.9.0
 Zahteva: WordPress 6.0+, PHP 7.4+
 
 Interaktivna mapa gradskih problema u Pančevu. Građani prijavljuju probleme
@@ -80,6 +80,13 @@ Svaka objavljena prijava ima dugme za potvrdu. Jedna IP adresa može da potvrdi
 istu prijavu jednom u 24 sata, a pregledač pamti potvrdu trajno. To nije
 neprobojna zaštita, ali dovoljno otežava veštačko naduvavanje brojeva.
 
+== Fotografije građana na postojećim prijavama ==
+
+U svakoj otvorenoj prijavi na mapi postoji dugme „Dodaj svoju fotografiju”.
+Poslata fotografija čeka proveru: stiže mejl, a u meniju „Nove fotografije”
+moderator je objavi ili obriše. Objavljene se prikazuju uz prijavu, sa datumom.
+Ograničenja: 10 fotografija na sat po IP adresi i 20 dodatih po prijavi.
+
 == Moderatori ==
 
 Plugin dodaje ulogu „Moderator prijava”. Korisnik sa tom ulogom vidi samo meni
@@ -95,7 +102,8 @@ i podešavanja menja samo administrator.
 
 * Ime i kontakt podnosioca vide samo urednici; nikad se ne šalju na javnu mapu.
 * IP adrese se ne čuvaju (koristi se samo kratkotrajni heš, za ograničenje broja prijava).
-* Fotografije se smanjuju na najviše 1600 px, a pri tome se brišu EXIF podaci.
+* Fotografije se smanjuju na najviše 1600 px, a pri tome se brišu EXIF podaci
+  (lokacija, model telefona). Verzija 1.9.0 čisti i fotografije sačuvane ranije.
 * Mapa koristi OpenStreetMap pločice, a pretraga adresa OSM Nominatim
   (samo na klik „Pronađi na mapi”). Leaflet je uključen u plugin, bez CDN-a.
 
@@ -108,6 +116,7 @@ po IP adresi na sat (podešava se) i, naravno, ručna provera svake prijave.
 
 GET  /wp-json/mzmp/v1/prijave   odobrene prijave + tipovi (javno)
 POST /wp-json/mzmp/v1/prijava   nova prijava
+POST /wp-json/mzmp/v1/prijava/{id}/fotografija   fotografija na postojeću prijavu
 
 == Nadogradnja ==
 

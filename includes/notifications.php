@@ -5,14 +5,33 @@
 
 defined( 'ABSPATH' ) || exit;
 
-function mzmp_notify_admins_new( $post_id ) {
+function mzmp_admin_recipients() {
 	$to = array_filter( array_map( 'trim', explode( ',', (string) mzmp_opt( 'notify_email' ) ) ) );
 	if ( (int) mzmp_opt( 'notify_mods' ) ) {
 		foreach ( get_users( array( 'role' => 'mzmp_moderator', 'fields' => array( 'user_email' ) ) ) as $u ) {
 			$to[] = $u->user_email;
 		}
 	}
-	$to = array_unique( array_map( 'strtolower', $to ) );
+	return array_unique( array_map( 'strtolower', $to ) );
+}
+
+/** Građanin je dodao fotografiju na postojeću prijavu. */
+function mzmp_notify_admins_photo( $post_id ) {
+	$to = mzmp_admin_recipients();
+	if ( empty( $to ) ) {
+		return;
+	}
+	$adresa  = get_post_meta( $post_id, '_mzmp_adresa', true );
+	$subject = sprintf( '[%s] Nova fotografija: %s', mzmp_opt( 'naziv' ), $adresa );
+	$body    = "Neko je dodao fotografiju na postojeću prijavu. Na mapi će se videti tek kada je objavite.\n\n";
+	$body   .= 'Prijava: ' . $adresa . "\n\n";
+	$body   .= "Pregledajte fotografiju:\n" . mzmp_photos_page_url() . "\n";
+
+	wp_mail( $to, $subject, $body );
+}
+
+function mzmp_notify_admins_new( $post_id ) {
+	$to = mzmp_admin_recipients();
 	if ( empty( $to ) ) {
 		return;
 	}

@@ -25,7 +25,7 @@ function mzmp_pending_submenu() {
 add_action( 'admin_menu', 'mzmp_menu_bubble', 99 );
 function mzmp_menu_bubble() {
 	global $menu;
-	$count = (int) wp_count_posts( MZMP_CPT )->pending;
+	$count = (int) wp_count_posts( MZMP_CPT )->pending + count( mzmp_pending_photos() );
 	if ( ! $count || ! is_array( $menu ) ) {
 		return;
 	}
@@ -87,6 +87,9 @@ function mzmp_column_content( $col, $post_id ) {
 				echo '<span class="mzmp-znacka mzmp-znacka--aktivan">' . esc_html__( 'Na mapi', 'mz-mapa-problema' ) . '</span>';
 			} else {
 				echo esc_html( get_post_status_object( $status ) ? get_post_status_object( $status )->label : $status );
+			}
+			if ( mzmp_foto_ids( $post_id, '_mzmp_foto_ceka' ) ) {
+				echo '<br><a class="mzmp-znacka mzmp-znacka--ceka" href="' . esc_url( mzmp_photos_page_url() ) . '">' . esc_html__( 'Nova fotografija', 'mz-mapa-problema' ) . '</a>';
 			}
 			break;
 	}
@@ -177,7 +180,10 @@ function mzmp_admin_notices() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$msg  = isset( $_GET['mzmp_msg'] ) ? sanitize_key( $_GET['mzmp_msg'] ) : '';
 	$msgs = array(
-		'odobreno' => __( 'Prijava je odobrena i prikazuje se na mapi.', 'mz-mapa-problema' ),
+		'odobreno'        => __( 'Prijava je odobrena i prikazuje se na mapi.', 'mz-mapa-problema' ),
+		'foto_objavljena' => __( 'Fotografija je objavljena i prikazuje se na mapi.', 'mz-mapa-problema' ),
+		'foto_obrisana'   => __( 'Fotografija je obrisana.', 'mz-mapa-problema' ),
+		'foto_nema'       => __( 'Fotografija je u međuvremenu već obrađena.', 'mz-mapa-problema' ),
 	);
 	if ( isset( $msgs[ $msg ] ) ) {
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $msgs[ $msg ] ) . '</p></div>';

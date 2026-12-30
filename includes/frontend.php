@@ -33,7 +33,26 @@ function mzmp_js_config() {
 		'grad'         => 'Pančevo',
 		'mapUrl'       => (string) mzmp_opt( 'map_page_url' ),
 		'maxPhotoMb'   => (int) mzmp_opt( 'max_photo_mb' ),
+		'privacyUrl'   => (string) mzmp_opt( 'privacy_url' ),
+		'rulesUrl'     => (string) mzmp_opt( 'rules_url' ),
 		'i18n'         => array(
+			'dodajFoto'     => __( '📷 Dodaj svoju fotografiju', 'mz-mapa-problema' ),
+			'dodajJos'      => __( 'Dodaj još jednu', 'mz-mapa-problema' ),
+			'slikajSada'    => __( 'Slikaj sada', 'mz-mapa-problema' ),
+			'izGalerije'    => __( 'Izaberi iz galerije', 'mz-mapa-problema' ),
+			'odustani'      => __( 'Odustani', 'mz-mapa-problema' ),
+			'posaljiFoto'   => __( 'Pošalji fotografiju', 'mz-mapa-problema' ),
+			'pregledFoto'   => __( 'Fotografija koju šaljete', 'mz-mapa-problema' ),
+			'pazite'        => __( 'Pazite da se ne vide lica ili tablice.', 'mz-mapa-problema' ),
+			/* translators: %1$s: „Politikom privatnosti”, %2$s: „Pravilima objave” */
+			'fotoSaglasnost' => __( 'Saglasan/na sam da fotografija bude proverena i javno objavljena, u skladu sa %1$s i %2$s.', 'mz-mapa-problema' ),
+			'politikom'     => __( 'Politikom privatnosti', 'mz-mapa-problema' ),
+			'pravilima'     => __( 'Pravilima objave', 'mz-mapa-problema' ),
+			'trebaSaglasnost' => __( 'Potrebna je saglasnost za objavu fotografije.', 'mz-mapa-problema' ),
+			/* translators: %1$s: datum */
+			'dodata'        => __( 'Fotografija dodata %1$s', 'mz-mapa-problema' ),
+			/* translators: %1$s: redni broj, %2$s: ukupno */
+			'fotoOd'        => __( 'Fotografija %1$s od %2$s', 'mz-mapa-problema' ),
 			'ucitavanje'    => __( 'Učitavanje prijava…', 'mz-mapa-problema' ),
 			'greskaUcit'    => __( 'Prijave trenutno ne mogu da se učitaju.', 'mz-mapa-problema' ),
 			'nemaPrijava'   => __( 'Nema prijava za izabrane filtere.', 'mz-mapa-problema' ),

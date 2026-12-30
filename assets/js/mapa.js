@@ -177,7 +177,7 @@
 					offset: [0, -27],
 					autoPanPadding: [24, 24],
 					className: 'mzmp-oblacic'
-				}).setLatLng(m.getLatLng()).setContent(popupHtml(p));
+				}).setLatLng(m.getLatLng()).setContent(popupEl(p));
 				current = { p: p, m: m, popup: popup };
 				popup.openOn(map);
 			}
@@ -186,7 +186,14 @@
 
 		function refreshDetail(p) {
 			if (!current || current.p.id !== p.id) { return; }
-			if (current.popup) { current.popup.setContent(popupHtml(p)); } else { fillSheet(p); }
+			if (current.popup) { current.popup.setContent(popupEl(p)); } else { fillSheet(p); }
+		}
+
+		// Oblačić dobija element, a ne tekst, da ga popup.update() ne bi vratio na početni sadržaj.
+		function popupEl(p) {
+			var d = document.createElement('div');
+			d.innerHTML = popupHtml(p);
+			return d.firstChild;
 		}
 
 		map.on('click', hideSheet);
@@ -264,6 +271,160 @@
 				});
 		});
 
+		/* ---------- Fotografije: pregled i dodavanje svoje ---------- */
+		var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+		var pickFor = null;
+		var pickIn = fileInput('image/jpeg,image/png,image/webp', false);
+		var camIn = fileInput('image/*', true);
+
+		function fileInput(accept, camera) {
+			var i = document.createElement('input');
+			i.type = 'file';
+			i.accept = accept;
+			i.className = 'mzmp-kamera';
+			i.tabIndex = -1;
+			i.setAttribute('aria-hidden', 'true');
+			if (camera) { i.setAttribute('capture', 'environment'); }
+			i.addEventListener('change', function () {
+				var f = i.files && i.files[0];
+				i.value = '';
+				if (!f || !pickFor) { return; }
+				clearUpload(pickFor);
+				pickFor._up = { korak: 'pregled', file: f, url: URL.createObjectURL(f), ok: false, greska: '' };
+				redrawAddPhoto(pickFor);
+			});
+			root.appendChild(i);
+			return i;
+		}
+
+		function clearUpload(p) {
+			if (p._up && p._up.url) { URL.revokeObjectURL(p._up.url); }
+			p._up = null;
+		}
+
+		function photosOf(p) {
+			if (p.fotke) { return p.fotke; }
+			return p.foto ? [{ mala: p.foto, srednja: p.foto, velika: p.foto_velika, dodata: '' }] : [];
+		}
+
+		function galleryHtml(p) {
+			var list = photosOf(p);
+			if (!list.length) { return ''; }
+			var i = Math.min(p._fi || 0, list.length - 1), f = list[i];
+			var h = '<div class="mzmp-galerija"><a href="' + esc(f.velika || f.srednja) + '" target="_blank" rel="noopener"><img src="' + esc(f.srednja) + '" alt="' + esc(fmt(t.fotoOd, i + 1, list.length)) + '"></a>';
+			if (f.dodata) { h += '<p class="mzmp-meta">' + esc(fmt(t.dodata, f.dodata)) + '</p>'; }
+			if (list.length > 1) {
+				h += '<div class="mzmp-male">';
+				list.forEach(function (x, n) {
+					h += '<button type="button" class="mzmp-mala" data-n="' + n + '" aria-pressed="' + (n === i) + '" aria-label="' + esc(fmt(t.fotoOd, n + 1, list.length)) + '"><img src="' + esc(x.mala || x.srednja) + '" alt="" loading="lazy"></button>';
+				});
+				h += '</div>';
+			}
+			return h + '</div>';
+		}
+
+		function consentHtml() {
+			function link(url, text) { return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); }
+			return fmt(esc(t.fotoSaglasnost), link(C.privacyUrl, t.politikom), link(C.rulesUrl, t.pravilima));
+		}
+
+		function addPhotoHtml(p) {
+			var u = p._up || {}, h = '<div class="mzmp-dodaj" aria-live="polite">';
+			function btn(cls, text, off) { return '<button type="button" class="mzmp-dugme ' + cls + '"' + (off ? ' disabled' : '') + '>' + esc(text) + '</button>'; }
+			var cancel = '<button type="button" class="mzmp-link mzmp-foto-odustani">' + esc(t.odustani) + '</button>';
+			if (u.korak === 'izbor') {
+				h += '<div class="mzmp-dodaj__red">' + btn('mzmp-foto-kamera', t.slikajSada) + btn('mzmp-dugme--sek mzmp-foto-galerija', t.izGalerije) + cancel + '</div>';
+			} else if (u.korak === 'pregled' || u.korak === 'salje') {
+				var busy = u.korak === 'salje';
+				h += '<img src="' + esc(u.url) + '" alt="' + esc(t.pregledFoto) + '"><p><strong>' + esc(t.pazite) + '</strong></p>';
+				h += '<label class="mzmp-cek"><input type="checkbox" class="mzmp-foto-ok"' + (u.ok ? ' checked' : '') + (busy ? ' disabled' : '') + '><span>' + consentHtml() + '</span></label>';
+				h += '<p class="mzmp-greska" role="alert">' + esc(u.greska) + '</p>';
+				h += '<div class="mzmp-dodaj__red">' + btn('mzmp-foto-posalji', busy ? t.saljem : t.posaljiFoto, busy) + (busy ? '' : cancel) + '</div>';
+			} else if (u.korak === 'gotovo') {
+				h += '<p class="mzmp-dodaj__hvala">' + esc(u.poruka) + '</p><button type="button" class="mzmp-link mzmp-foto-dodaj">' + esc(t.dodajJos) + '</button>';
+			} else {
+				h += btn('mzmp-dugme--sek mzmp-foto-dodaj', t.dodajFoto);
+			}
+			return h + '</div>';
+		}
+
+		function redraw(p, sel, html) {
+			if (!current || current.p.id !== p.id) { return null; }
+			var el = mapEl.querySelector(sel);
+			if (!el) { return null; }
+			var tmp = document.createElement('div');
+			tmp.innerHTML = html;
+			var fresh = tmp.firstChild;
+			el.parentNode.replaceChild(fresh, el);
+			if (current.popup) { current.popup.update(); }
+			return fresh;
+		}
+
+		function redrawAddPhoto(p) {
+			var el = redraw(p, '.mzmp-dodaj', addPhotoHtml(p));
+			if (!el) { return; }
+			// Skroluje se samo oblačić ili panel, ne cela stranica.
+			var box = el.closest('.leaflet-popup-content, .mzmp-panel');
+			var bar = current.popup ? null : box.querySelector('.mzmp-vidim');
+			var above = box.getBoundingClientRect().top + 52 - el.getBoundingClientRect().top;
+			if (above > 0) { box.scrollTop -= above; }
+			var over = el.getBoundingClientRect().bottom + 12 - (box.getBoundingClientRect().bottom - (bar ? bar.offsetHeight : 0));
+			if (over > 0) { box.scrollTop += over; }
+			var b = el.querySelector('button:not(:disabled), input:not(:disabled)');
+			if (b) { b.focus({ preventScroll: true }); }
+		}
+
+		function sendPhoto(p) {
+			var u = p._up;
+			if (!u.ok) { u.greska = t.trebaSaglasnost; redrawAddPhoto(p); return; }
+			u.korak = 'salje';
+			u.greska = '';
+			redrawAddPhoto(p);
+			G.shrinkPhoto(u.file).then(function (photo) {
+				if (photo.size > C.maxPhotoMb * 1048576) { throw { poruka: t.fotoVelika }; }
+				var fd = new FormData();
+				fd.append('foto', photo, photo.name || 'fotografija.jpg');
+				fd.append('saglasnost', '1');
+				return fetch(C.rest + 'prijava/' + p.id + '/fotografija', { method: 'POST', body: fd, credentials: 'omit' });
+			}).then(function (r) {
+				return r.json().then(function (j) {
+					if (!r.ok || !j.ok) { throw { poruka: j.message }; }
+					clearUpload(p);
+					p._up = { korak: 'gotovo', poruka: j.poruka };
+				});
+			}).catch(function (err) {
+				u.korak = 'pregled';
+				u.greska = (err && err.poruka) || t.greska;
+			}).then(function () { redrawAddPhoto(p); });
+		}
+
+		mapEl.addEventListener('change', function (e) {
+			if (current && current.p._up && e.target.classList.contains('mzmp-foto-ok')) { current.p._up.ok = e.target.checked; }
+		});
+
+		mapEl.addEventListener('click', function (e) {
+			var b = e.target.closest && e.target.closest('.mzmp-popup button');
+			if (!b || !current) { return; }
+			var p = current.p, is = function (c) { return b.classList.contains(c); };
+			if (is('mzmp-mala')) {
+				p._fi = parseInt(b.getAttribute('data-n'), 10);
+				var g = redraw(p, '.mzmp-galerija', galleryHtml(p));
+				if (g) { g.querySelectorAll('.mzmp-mala')[p._fi].focus({ preventScroll: true }); }
+			} else if (is('mzmp-foto-dodaj')) {
+				pickFor = p;
+				// Na telefonu biranje slike često ne nudi kameru, pa dajemo oba izbora.
+				if (touch) { p._up = { korak: 'izbor' }; redrawAddPhoto(p); } else { pickIn.click(); }
+			} else if (is('mzmp-foto-kamera')) {
+				pickFor = p; camIn.click();
+			} else if (is('mzmp-foto-galerija')) {
+				pickFor = p; pickIn.click();
+			} else if (is('mzmp-foto-odustani')) {
+				clearUpload(p); redrawAddPhoto(p);
+			} else if (is('mzmp-foto-posalji')) {
+				sendPhoto(p);
+			}
+		});
+
 		function clusterIcon(cluster) {
 			var n = cluster.getChildCount();
 			var size = n < 10 ? 36 : (n < 50 ? 44 : 54);
@@ -314,9 +475,7 @@
 			var h = '<div class="mzmp-popup">';
 			h += '<span class="mzmp-tip-oznaka"><span class="mzmp-tacka" style="background:' + esc(tp.boja) + '"></span>' + esc(tp.naziv) + '</span>';
 			h += '<h3>' + esc(p.adresa) + '</h3>';
-			if (p.foto) {
-				h += '<a href="' + esc(p.foto_velika || p.foto) + '" target="_blank" rel="noopener"><img src="' + esc(p.foto) + '" alt=""></a>';
-			}
+			h += galleryHtml(p) + addPhotoHtml(p);
 			var dug = p.opis.length > LONG_TEXT && !p._vise;
 			h += '<p class="mzmp-opis' + (dug ? ' is-skraceno' : '') + '">' + esc(p.opis).replace(/\n/g, '<br>') + '</p>';
 			if (dug) { h += '<button type="button" class="mzmp-vise">' + esc(t.vise) + '</button>'; }

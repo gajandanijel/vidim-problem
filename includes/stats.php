@@ -383,7 +383,7 @@ function mzmp_handle_export() {
 	$out = fopen( 'php://output', 'w' );
 	fwrite( $out, "\xEF\xBB\xBF" ); // BOM, da Excel ispravno prikaže č, ć, š, ž, đ.
 	$sep = ';';
-	fputcsv( $out, array( 'ID', 'Datum prijave', 'Tip', 'Adresa', 'Ulica', 'Opis', 'Potvrde', 'Napomena', 'Geografska širina', 'Geografska dužina', 'Fotografija', 'Link na mapi' ), $sep );
+	fputcsv( $out, array( 'ID', 'Datum prijave', 'Tip', 'Adresa', 'Ulica', 'Opis', 'Potvrde', 'Napomena', 'Geografska širina', 'Geografska dužina', 'Fotografija', 'Link na mapi', 'Dodate fotografije' ), $sep );
 	foreach ( mzmp_stats_rows() as $r ) {
 		if ( $r['ts'] < $od || $r['ts'] > $do || ( $tip && $r['tip'] !== $tip ) ) {
 			continue;
@@ -404,6 +404,7 @@ function mzmp_handle_export() {
 				get_post_meta( $r['id'], '_mzmp_lng', true ),
 				$foto ? wp_get_attachment_url( $foto ) : '',
 				$map_url ? trailingslashit( $map_url ) . '#prijava-' . $r['id'] : '',
+				implode( ' ', array_filter( array_map( 'wp_get_attachment_url', mzmp_foto_ids( $r['id'], '_mzmp_foto_dodata' ) ) ) ),
 			),
 			$sep
 		);

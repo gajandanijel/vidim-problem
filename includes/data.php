@@ -119,7 +119,14 @@ function mzmp_insert_default_types() {
 add_action( 'init', 'mzmp_maybe_upgrade', 20 );
 function mzmp_maybe_upgrade() {
 	$ver = (int) get_option( 'mzmp_db_version', 1 );
-	if ( $ver >= 4 ) {
+	if ( $ver >= 5 ) {
+		return;
+	}
+	if ( 4 === $ver ) {
+		// Ranije verzije su na nekim serverima ostavljale lokaciju u fotografijama.
+		if ( mzmp_clean_old_photos() ) {
+			update_option( 'mzmp_db_version', 5 );
+		}
 		return;
 	}
 	if ( $ver < 3 ) {
@@ -270,9 +277,7 @@ function mzmp_get_post_type_term( $post_id ) {
 function mzmp_public_data( $post ) {
 	$post   = get_post( $post );
 	$term   = mzmp_get_post_type_term( $post->ID );
-	$foto   = (int) get_post_meta( $post->ID, '_mzmp_foto', true );
-	$foto_s = $foto ? wp_get_attachment_image_url( $foto, 'medium_large' ) : '';
-	$foto_l = $foto ? wp_get_attachment_image_url( $foto, 'large' ) : '';
+	$fotke  = mzmp_public_photos( $post->ID );
 
 	return array(
 		'id'          => $post->ID,
@@ -285,21 +290,8 @@ function mzmp_public_data( $post ) {
 		'datum_iso'   => get_the_date( 'c', $post ),
 		'napomena'    => (string) get_post_meta( $post->ID, '_mzmp_napomena', true ),
 		'potvrde'     => (int) get_post_meta( $post->ID, '_mzmp_potvrde', true ),
-		'foto'        => $foto_s ? $foto_s : '',
-		'foto_velika' => $foto_l ? $foto_l : '',
+		'foto'        => $fotke ? $fotke[0]['srednja'] : '',
+		'foto_velika' => $fotke ? $fotke[0]['velika'] : '',
+		'fotke'       => $fotke,
 	);
-}
-
-/**
- * Kada se prijava trajno obriše, briše se i njena fotografija.
- */
-add_action( 'before_delete_post', 'mzmp_delete_attached_photo' );
-function mzmp_delete_attached_photo( $post_id ) {
-	if ( MZMP_CPT !== get_post_type( $post_id ) ) {
-		return;
-	}
-	$foto = (int) get_post_meta( $post_id, '_mzmp_foto', true );
-	if ( $foto ) {
-		wp_delete_attachment( $foto, true );
-	}
 }

@@ -12,6 +12,7 @@ Plugin je nastao za projekat „Vidim problem!” Zbora mesne zajednice Centar u
 - Mapa prijava sa filterima po tipu i periodu, pretragom po ulici i listom koja prati deo mape koji se vidi.
 - Grupisanje bliskih tačaka, pa mapa ostaje pregledna i sa stotinama prijava.
 - Dugme „I ja vidim ovaj problem”: potvrda postojeće prijave umesto duplikata.
+- Dugme „Dodaj svoju fotografiju” u otvorenoj prijavi; fotografija se objavljuje posle provere.
 - Linkovi sa filterima (`?tip=rupa-na-kolovozu&period=30`) za deljenje u kampanjama.
 - Forma za prijavu:
   - pretraga adrese i izbor mesta na mapi;
@@ -81,6 +82,7 @@ Podaci mape © saradnici [OpenStreetMap-a](https://www.openstreetmap.org/copyrig
 
 - Citizens submit reports through a public form with location, type, description and photo. The form offers address search, the phone's current location, a "take a photo now" button, location from photo EXIF, a duplicate warning and in-browser photo resizing.
 - Citizens can confirm existing reports ("I see this problem too").
+- Citizens can add their own photo to an existing report; it goes live after moderation.
 - Every report is moderated before publication. A dedicated "Report moderator" role has access to reports only.
 - The map has clustering, type and period filters, search, and shareable filtered links.
 - Statistics by type, month and street, plus CSV export, support monthly advocacy campaigns.
