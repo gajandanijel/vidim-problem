@@ -220,6 +220,8 @@ function mzmp_rest_submit( WP_REST_Request $req ) {
 		array(
 			'ok'     => true,
 			'poruka' => __( 'Hvala! Prijava je primljena. Pojaviće se na mapi kada je administrator proveri.', 'mz-mapa-problema' ),
+			'id'     => $post_id,
+			's48'    => mzmp_s48_token( $post_id ),
 		)
 	);
 }

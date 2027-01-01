@@ -112,6 +112,7 @@ function mzmp_js_config() {
 			'posalji'       => __( 'Pošalji prijavu', 'mz-mapa-problema' ),
 			'greska'        => __( 'Došlo je do greške. Pokušajte ponovo.', 'mz-mapa-problema' ),
 			'fotoVelika'    => __( 'Fotografija je prevelika.', 'mz-mapa-problema' ),
+			'posaljiS48'    => __( 'Pošalji Sistemu 48', 'mz-mapa-problema' ),
 			'novaPrijava'   => __( 'Pošalji još jednu prijavu', 'mz-mapa-problema' ),
 			'izaberiTip'    => __( 'Izaberite tip problema.', 'mz-mapa-problema' ),
 			'unesiAdresu'   => __( 'Unesite adresu ili opis mesta.', 'mz-mapa-problema' ),
@@ -373,6 +374,24 @@ function mzmp_shortcode_form() {
 		</form>
 		<div class="mzmp-uspeh" hidden>
 			<p class="mzmp-uspeh__tekst"></p>
+			<form class="mzmp-s48" novalidate hidden>
+				<p class="mzmp-s48__naslov"><?php esc_html_e( 'Pošaljite prijavu i gradu', 'mz-mapa-problema' ); ?></p>
+				<p><?php esc_html_e( 'Sistem 48 je gradska služba za komunalne probleme. Jednim klikom im šaljemo tip, adresu, opis i fotografiju iz vaše prijave.', 'mz-mapa-problema' ); ?></p>
+				<div class="mzmp-dve-kolone">
+					<div class="mzmp-polje">
+						<label for="mzmp-s48-ime"><?php esc_html_e( 'Ime (nije obavezno)', 'mz-mapa-problema' ); ?></label>
+						<input type="text" id="mzmp-s48-ime" name="ime" maxlength="100" autocomplete="name">
+					</div>
+					<div class="mzmp-polje">
+						<label for="mzmp-s48-kontakt"><?php esc_html_e( 'Mejl ili telefon za odgovor', 'mz-mapa-problema' ); ?></label>
+						<input type="text" id="mzmp-s48-kontakt" name="kontakt" maxlength="150" autocomplete="email">
+					</div>
+				</div>
+				<p class="mzmp-pomoc"><?php esc_html_e( 'Ime i kontakt koje ovde ostavite šaljemo gradu, da bi mogao da vam odgovori. Ako to ne želite, obrišite ih.', 'mz-mapa-problema' ); ?></p>
+				<button type="submit" class="mzmp-dugme mzmp-s48__posalji"><?php esc_html_e( 'Pošalji Sistemu 48', 'mz-mapa-problema' ); ?></button>
+				<p class="mzmp-greska" role="alert"></p>
+			</form>
+			<p class="mzmp-s48-hvala" role="status" hidden></p>
 			<button type="button" class="mzmp-dugme mzmp-dugme--sek mzmp-jos"><?php esc_html_e( 'Pošalji još jednu prijavu', 'mz-mapa-problema' ); ?></button>
 		</div>
 	</div>

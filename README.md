@@ -13,6 +13,7 @@ Plugin je nastao za projekat „Vidim problem!” Zbora mesne zajednice Centar u
 - Grupisanje bliskih tačaka, pa mapa ostaje pregledna i sa stotinama prijava.
 - Dugme „I ja vidim ovaj problem”: potvrda postojeće prijave umesto duplikata.
 - Dugme „Dodaj svoju fotografiju” u otvorenoj prijavi; fotografija se objavljuje posle provere.
+- Dugme „Pošalji Sistemu 48”: posle prijave ista prijava ide i gradskoj službi, mejlom sa fotografijom.
 - Linkovi sa filterima (`?tip=rupa-na-kolovozu&period=30`) za deljenje u kampanjama.
 - Forma za prijavu:
   - pretraga adrese i izbor mesta na mapi;
@@ -56,7 +57,7 @@ Nadogradnja: otpremite novi zip i izaberite „Zameni trenutnu verziju otpremlje
 
 ### Korišćenje u drugom gradu
 
-Centar mape, početni zum i dozvoljena oblast menjaju se u podešavanjima. Pojedini tekstovi u formi i naziv grada u pretrazi adresa (`grad` u `includes/frontend.php`) trenutno pominju Pančevo i treba ih prilagoditi.
+Mejl „Sistema 48” u podešavanjima je pančevački: promenite ga ili ostavite prazno da se dugme ne prikazuje. Centar mape, početni zum i dozvoljena oblast menjaju se u podešavanjima. Pojedini tekstovi u formi i naziv grada u pretrazi adresa (`grad` u `includes/frontend.php`) trenutno pominju Pančevo i treba ih prilagoditi.
 
 ## Zahtevi
 

@@ -136,6 +136,7 @@
 					existing.forEach(function (p) { if (p.id === id) { p.potvrde = res.body.potvrde; } });
 					form.hidden = true;
 					uspeh.querySelector('.mzmp-uspeh__tekst').textContent = t.hvalaPotvrda;
+					offerS48({});
 					uspeh.hidden = false;
 					root.scrollIntoView({ behavior: 'smooth', block: 'start' });
 				})
@@ -377,6 +378,43 @@
 			return ok;
 		}
 
+		/* ---------- Sistem 48: ista prijava i gradu, jednim dugmetom ---------- */
+		var s48 = root.querySelector('.mzmp-s48');
+		var s48Hvala = root.querySelector('.mzmp-s48-hvala');
+		var s48For = null; // { id, kljuc } prijave koja je upravo poslata
+
+		function offerS48(body) {
+			s48For = body.s48 ? { id: body.id, kljuc: body.s48 } : null;
+			s48Hvala.hidden = true;
+			s48.hidden = !s48For;
+			s48.querySelector('.mzmp-greska').textContent = '';
+			s48.ime.value = form.ime.value;
+			s48.kontakt.value = form.kontakt.value;
+		}
+
+		s48.addEventListener('submit', function (e) {
+			e.preventDefault();
+			var za = s48For, b = s48.querySelector('.mzmp-s48__posalji'), g = s48.querySelector('.mzmp-greska');
+			if (!za || b.disabled) { return; }
+			var fd = new FormData(s48);
+			fd.append('kljuc', za.kljuc);
+			b.disabled = true;
+			b.textContent = t.saljem;
+			g.textContent = '';
+			fetch(C.rest + 'prijava/' + za.id + '/sistem48', { method: 'POST', body: fd, credentials: 'omit' })
+				.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+				.then(function (res) {
+					if (s48For !== za) { return; }
+					if (!res.ok || !res.body.ok) { g.textContent = res.body.message || t.greska; return; }
+					s48For = null;
+					s48.hidden = true;
+					s48Hvala.textContent = res.body.poruka;
+					s48Hvala.hidden = false;
+				})
+				.catch(function () { g.textContent = t.greska; })
+				.then(function () { b.disabled = false; b.textContent = t.posaljiS48; });
+		});
+
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			clearAll();
@@ -405,6 +443,7 @@
 					if (res.ok && res.body && res.body.ok) {
 						form.hidden = true;
 						uspeh.querySelector('.mzmp-uspeh__tekst').textContent = res.body.poruka;
+						offerS48(res.body);
 						uspeh.hidden = false;
 						root.scrollIntoView({ behavior: 'smooth', block: 'start' });
 						return;

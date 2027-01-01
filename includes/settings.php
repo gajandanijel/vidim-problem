@@ -22,6 +22,8 @@ function mzmp_defaults() {
 		'form_notice'    => 'Ovo nije hitna služba. Ako postoji neposredna opasnost po život ili zdravlje, pozovite 192 (policija), 193 (vatrogasci) ili 194 (hitna pomoć).',
 		'max_photo_mb'   => 8,
 		'rate_limit'     => 5,
+		// Zvanična adresa Sistema 48 (pancevo.rs/usluge/sistem-48). Prazno: bez dugmeta.
+		's48_email'      => 'sistem.48@pancevo.rs',
 	);
 }
 
@@ -98,6 +100,9 @@ function mzmp_sanitize_settings( $in ) {
 	$out['max_photo_mb']  = isset( $in['max_photo_mb'] ) ? max( 1, min( 20, (int) $in['max_photo_mb'] ) ) : $d['max_photo_mb'];
 	$out['rate_limit']    = isset( $in['rate_limit'] ) ? max( 1, min( 100, (int) $in['rate_limit'] ) ) : $d['rate_limit'];
 
+	// Prazna adresa je namerna (isključuje dugme), pa se čuva i prazna.
+	$out['s48_email']     = isset( $in['s48_email'] ) ? sanitize_email( $in['s48_email'] ) : $d['s48_email'];
+
 	return $out;
 }
 
@@ -171,6 +176,13 @@ function mzmp_render_settings_page() {
 						<p class="description"><?php esc_html_e( 'Jedna ili više adresa odvojenih zarezom.', 'mz-mapa-problema' ); ?></p>
 						<input type="hidden" name="<?php echo esc_attr( $name( 'notify_mods' ) ); ?>" value="0">
 						<p><label><input type="checkbox" name="<?php echo esc_attr( $name( 'notify_mods' ) ); ?>" value="1" <?php checked( (int) mzmp_opt( 'notify_mods' ), 1 ); ?>> <?php esc_html_e( 'Obaveštenja šalji i svim korisnicima sa ulogom „Moderator prijava”', 'mz-mapa-problema' ); ?></label></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Mejl Sistema 48', 'mz-mapa-problema' ); ?></th>
+					<td>
+						<input type="email" class="regular-text" name="<?php echo esc_attr( $name( 's48_email' ) ); ?>" value="<?php echo esc_attr( mzmp_s48_email() ); ?>">
+						<p class="description"><?php esc_html_e( 'Ovde stižu prijave koje građani pošalju gradu dugmetom posle prijave. Ostavite prazno da se dugme ne prikazuje. Dok probate, upišite svoju adresu.', 'mz-mapa-problema' ); ?></p>
 					</td>
 				</tr>
 				<tr>

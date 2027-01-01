@@ -88,6 +88,9 @@ function mzmp_column_content( $col, $post_id ) {
 			} else {
 				echo esc_html( get_post_status_object( $status ) ? get_post_status_object( $status )->label : $status );
 			}
+			if ( mzmp_s48_sent( $post_id ) ) {
+				echo '<br><small>' . esc_html( mzmp_s48_sent( $post_id ) ) . '</small>';
+			}
 			if ( mzmp_foto_ids( $post_id, '_mzmp_foto_ceka' ) ) {
 				echo '<br><a class="mzmp-znacka mzmp-znacka--ceka" href="' . esc_url( mzmp_photos_page_url() ) . '">' . esc_html__( 'Nova fotografija', 'mz-mapa-problema' ) . '</a>';
 			}
@@ -225,6 +228,9 @@ function mzmp_box_details( $post ) {
 			<?php endforeach; ?>
 		</select>
 	</p>
+	<?php if ( mzmp_s48_sent( $post->ID ) ) : ?>
+		<p><strong><?php echo esc_html( mzmp_s48_sent( $post->ID ) ); ?></strong></p>
+	<?php endif; ?>
 	<?php $potvrde = (int) get_post_meta( $post->ID, '_mzmp_potvrde', true ); ?>
 	<?php if ( 'publish' === $post->post_status ) : ?>
 		<p><strong><?php esc_html_e( 'Potvrde građana:', 'mz-mapa-problema' ); ?></strong> <?php echo (int) $potvrde; ?>

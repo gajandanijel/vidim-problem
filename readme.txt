@@ -1,5 +1,5 @@
 === Vidim problem! — mapa problema ===
-Verzija: 1.9.0
+Verzija: 1.10.0
 Zahteva: WordPress 6.0+, PHP 7.4+
 
 Interaktivna mapa gradskih problema u Pančevu. Građani prijavljuju probleme
@@ -86,6 +86,14 @@ U svakoj otvorenoj prijavi na mapi postoji dugme „Dodaj svoju fotografiju”.
 Poslata fotografija čeka proveru: stiže mejl, a u meniju „Nove fotografije”
 moderator je objavi ili obriše. Objavljene se prikazuju uz prijavu, sa datumom.
 Ograničenja: 10 fotografija na sat po IP adresi i 20 dodatih po prijavi.
+
+== Sistem 48 ==
+
+Posle poslate prijave građanin dugmetom „Pošalji Sistemu 48” istu prijavu šalje
+i gradu: mejlom na adresu iz podešavanja, sa fotografijom u prilogu. Ime i
+kontakt šalju se samo ako ih ostavi u tom okviru; odgovor grada tada stiže
+pravo njemu. Svaka prijava može da se pošalje jednom, u roku od 24 sata.
+U listi prijava vidi se kada je poslata. Prazna adresa isključuje dugme.
 
 == Moderatori ==
 
