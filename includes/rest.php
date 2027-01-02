@@ -337,6 +337,14 @@ function mzmp_clean_old_photos() {
 }
 
 /**
+ * Samo veličine koje mapa i administracija koriste. Bez ostalih (npr. 1536 px i veličina
+ * koje dodaje tema) fotografija zauzima oko trećinu manje prostora na serveru.
+ */
+function mzmp_photo_sizes( $sizes ) {
+	return array_intersect_key( $sizes, array_flip( array( 'thumbnail', 'medium', 'medium_large', 'large' ) ) );
+}
+
+/**
  * Smanjuje fotografiju (najviše 1600 px) — usput se uklanjaju EXIF podaci o telefonu —
  * i dodaje je u medijateku, vezanu za prijavu.
  */
@@ -374,6 +382,7 @@ function mzmp_store_photo( $file, $post_id, $post_data = array() ) {
 	}
 
 	$name = 'prijava-' . $post_id . '-' . wp_generate_password( 6, false ) . '.' . $ext;
+	add_filter( 'intermediate_image_sizes_advanced', 'mzmp_photo_sizes' );
 	$att  = media_handle_sideload(
 		array(
 			'name'     => $name,
@@ -383,6 +392,7 @@ function mzmp_store_photo( $file, $post_id, $post_data = array() ) {
 		sprintf( 'Prijava #%d', $post_id ),
 		$post_data
 	);
+	remove_filter( 'intermediate_image_sizes_advanced', 'mzmp_photo_sizes' );
 	if ( is_wp_error( $att ) ) {
 		if ( file_exists( $tmp ) ) {
 			wp_delete_file( $tmp );
